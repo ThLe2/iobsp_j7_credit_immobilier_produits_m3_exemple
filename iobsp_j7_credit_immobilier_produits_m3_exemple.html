@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exemple commenté — quatre dossiers au filtre du PTZ</title>
+<style>
+:root{--prune:#8C1E70;--prune-fonce:#5E1349;--prune-clair:#F4E6EE;--accent:#C77BAA;
+ --vert:#283C28;--gris:#3C3C3C;--gris-moyen:#8A7A85;--filet:#E8DCE5;--creme:#FAF6F8;
+ --ok:#2F7A4F;--ko:#B23B3B;--amb:#B5852A;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--creme);color:var(--gris);
+ font-family:"Nunito","Segoe UI",Helvetica,Arial,sans-serif;font-size:16px;line-height:1.62}
+.wrap{max-width:900px;margin:0 auto;padding:0 18px 60px}
+header.bandeau{background:var(--prune-fonce);color:#fff;padding:18px 0;border-bottom:4px solid var(--accent)}
+header.bandeau .wrap{padding-bottom:0}
+.chapitre{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#EAD3E3}
+.chapitre span{color:var(--accent);margin:0 6px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:27px;line-height:1.25;margin:8px 0 4px;color:#fff}
+.sous{color:#EAD3E3;font-size:14.5px;margin:0}
+h2{font-family:Georgia,"Times New Roman",serif;font-size:20px;color:var(--prune-fonce);
+ margin:34px 0 0;padding-bottom:8px;border-bottom:2px solid var(--filet)}
+h2 .num{color:var(--accent);margin-right:8px}
+h3{font-size:15px;color:var(--vert);margin:20px 0 8px;letter-spacing:.02em}
+.carte{background:#fff;border:1px solid var(--filet);border-radius:10px;padding:20px 22px;margin:18px 0;
+ box-shadow:0 1px 2px rgba(94,19,73,.05)}
+.enc{background:var(--prune-clair);border-left:5px solid var(--prune);padding:14px 18px;
+ border-radius:0 8px 8px 0;margin:18px 0;font-size:15.2px}
+.enc .t{display:block;font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;
+ font-weight:800;color:var(--prune-fonce);margin-bottom:6px}
+.enc.al{background:#FBF4F4;border-left-color:var(--ko)}.enc.al .t{color:var(--ko)}
+.enc.ci{background:#FCF8F0;border-left-color:var(--amb)}.enc.ci .t{color:#8A6418}
+.situ{background:#FCF9FB;border:1px dashed var(--filet);border-radius:8px;padding:16px 18px;margin:16px 0;font-size:15.2px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.duo>div{background:#fff;border:1px solid var(--filet);border-radius:9px;padding:15px 17px;font-size:14.8px}
+.duo .h{font-weight:800;color:var(--prune-fonce);margin-bottom:7px;font-size:14.5px}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.tri>div{background:#fff;border:1px solid var(--filet);border-radius:9px;padding:14px 15px;font-size:14.3px}
+.quad{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.quad>div{background:#fff;border:1px solid var(--filet);border-radius:9px;padding:12px 13px;font-size:13.6px}
+.quad .h{font-weight:800;color:var(--prune-fonce);margin-bottom:6px;font-size:13px;
+ text-transform:uppercase;letter-spacing:.04em}
+.tri .h{font-weight:800;color:var(--prune-fonce);margin-bottom:6px;font-size:13.5px;
+ text-transform:uppercase;letter-spacing:.05em}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.8px;background:#fff}
+th,td{border:1px solid var(--filet);padding:9px 12px;text-align:left}
+thead th{background:var(--prune-clair);color:var(--prune-fonce);font-size:13.5px}
+tbody th{font-weight:600;color:var(--gris)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td,tr.tot th{background:#FBF3F8;font-weight:800;color:var(--prune-fonce)}
+.dl{display:inline-flex;align-items:center;gap:9px;background:var(--prune);color:#fff;text-decoration:none;
+ padding:11px 20px;border-radius:8px;font-weight:700;font-size:15px;margin:20px 0 4px}
+.dl:hover{background:var(--prune-fonce)}
+ol.q{padding-left:0;list-style:none;counter-reset:q}
+ol.q>li{margin:16px 0;padding-left:38px;position:relative}
+ol.q>li::before{counter-increment:q;content:counter(q);position:absolute;left:0;top:1px;
+ width:26px;height:26px;border-radius:50%;background:var(--prune-clair);color:var(--prune-fonce);
+ font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+b,strong{color:var(--vert)}
+footer{text-align:center;font-size:12.5px;color:var(--gris-moyen);padding:26px 18px 12px;
+ border-top:1px solid var(--filet);margin-top:44px}
+@media(max-width:860px){.quad{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.duo,.tri,.quad{grid-template-columns:1fr}h1{font-size:22px}}
+@media print{body{background:#fff}.dl{display:none}header.bandeau{background:#5E1349 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.enc.ex{background:#F1F8F3;border-left-color:#2F7A4F}.enc.ex .t{color:#2F7A4F}
+.enc p,.situ p{margin:6px 0}.situ .t{display:block;font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;font-weight:800;color:var(--vert);margin-bottom:6px}
+p.src,.src{font-size:13px;color:var(--gris-moyen)}
+h3{font-family:Georgia,"Times New Roman",serif;font-size:17px;color:var(--prune-fonce);margin:26px 0 8px}
+</style></head>
+<body>
+<header class="bandeau"><div class="wrap">
+ <div class="chapitre">IOBSP Niveau 2 · Journée 7 <span>/</span> Crédit immobilier (2/3) — Module 3</div><h1>Exemple commenté — quatre dossiers au filtre du PTZ</h1><p class="sous">Éligible ou non, et sur quel motif exactement</p>
+</div></header>
+<div class="wrap">
+<p>Le module énonce des conditions. Ces quatre dossiers les mettent à l'épreuve. Dans deux cas la réponse surprend — et dans un cas, elle aurait été différente il y a dix-huit mois.</p>
+<h2>Dossier 1 — Les Sanchez : propriétaires, et pourtant primo-accédants</h2>
+<div class="situ"><span class="t">LA SITUATION</span><p><b>M. et Mme Sanchez</b> achètent un appartement neuf de <b>232 000 €</b> pour en faire leur résidence principale. Ils sont actuellement <b>locataires</b>. Mais M. Sanchez <b>possède un studio</b>, hérité de son oncle il y a six ans, qu'il <b>donne en location</b> et qu'il <b>n'a jamais occupé</b>. Le conseiller de leur banque leur a dit : « <i>vous êtes déjà propriétaire, vous n'avez pas droit au PTZ</i> ».</p></div>
+<p><b>✓ PTZ MOBILISABLE</b></p>
+<h3>Le conseiller s'est trompé</h3>
+<p>La condition de primo-accession porte sur la propriété de la <b>RÉSIDENCE PRINCIPALE</b> au cours des <b>deux années précédentes</b> — et non sur la propriété en général. M. Sanchez possède un studio, mais <b>il ne l'a jamais occupé comme résidence principale</b>. Il reste donc primo-accédant au sens du dispositif.</p>
+<div class="enc ex"><span class="t">CE QU'IL RESTE À VÉRIFIER</span><p>L'éligibilité de principe ne suffit pas. Restent à contrôler : le <b>plafond de ressources</b> applicable à leur zone et à leur composition de foyer, le <b>plafond de coût d'opération</b>, et la <b>quotité</b>. Le montant retenu sera <b>le plus faible des trois</b>.</p></div>
+<div class="enc ci"><span class="t">LA LEÇON</span><p><b>« Propriétaire » n'est pas le contraire de « primo-accédant ».</b> Cette erreur prive régulièrement des clients d'un prêt sans intérêts — et c'est un conseiller bancaire qui l'a commise ici.</p></div>
+<h3>Dossier 2 — Mme Aubin : tout va bien, sauf la destination</h3>
+<div class="situ"><span class="t">LA SITUATION</span><p><b>Mme Aubin</b>, 34 ans, n'a jamais été propriétaire. Ses revenus sont modestes et se situent très en dessous des plafonds. Elle achète un appartement ancien de <b>148 000 €</b>… <b>pour le mettre en location</b>. « <i>Je coche toutes les cases, non ?</i> »</p></div>
+<p><b>✗ PTZ NON MOBILISABLE</b></p>
+<h3>Elle coche toutes les cases sauf une — et c'est rédhibitoire</h3>
+<table><thead><tr><th><b>Condition</b></th><th><b>Sa situation</b></th></tr></thead><tbody>
+<tr><td><b>Primo-accédante</b></td><td><b>OUI</b></td></tr>
+<tr><td><b>Ressources sous les plafonds</b></td><td><b>OUI</b></td></tr>
+<tr><td><b>Destination : résidence principale</b></td><td><b>NON — location</b></td></tr>
+</tbody></table>
+<div class="enc al"><span class="t">LE MOTIF EXACT DU REFUS</span><p><b>Le PTZ finance EXCLUSIVEMENT une résidence principale.</b> Ce n'est pas un dispositif d'investissement locatif, et aucune condition de ressources favorable ne peut compenser cela. <b>C'est une question d'examen classique</b>, souvent posée sous des formulations qui cherchent à faire douter — un profil parfait sur tous les critères sauf celui-là.</p></div>
+<div class="enc ci"><span class="t">CE QUE VOUS POUVEZ LUI PROPOSER À LA PLACE</span><p>Rien sur le terrain du PTZ. En revanche, si son projet comporte des <b>travaux de rénovation énergétique</b>, <b>l'éco-PTZ, lui, est ouvert aux propriétaires bailleurs</b> — et sans condition de ressources. Voir le dossier 4.</p></div>
+<h2>Dossier 3 — Les Renard : la réponse aurait été différente en 2024</h2>
+<div class="situ"><span class="t">LA SITUATION</span><p><b>M. et Mme Renard</b> font construire une <b>maison individuelle neuve</b> en <b>zone C</b>, pour leur résidence principale. Ils n'ont jamais été propriétaires et leurs revenus sont dans les clous. Le constructeur leur a montré une plaquette datée de 2024 indiquant que « <i>le PTZ ne finance plus les maisons individuelles</i> ».</p></div>
+<p><b>✓ PTZ MOBILISABLE</b></p>
+<h3>La plaquette du constructeur est périmée</h3>
+<p>Le <b>décret du 29 mars 2025</b>, entré en vigueur le <b>1er avril 2025</b>, a apporté deux changements qui s'appliquent précisément à ce dossier :</p>
+<table><thead><tr><th><b>Ce qui a changé</b></th><th><b>Effet sur les Renard</b></th></tr></thead><tbody>
+<tr><td><b>Extension géographique à l'ensemble du territoire</b></td><td><b>La zone C ne fait plus obstacle</b></td></tr>
+<tr><td><b>Maisons individuelles neuves à nouveau éligibles</b></td><td><b>Leur projet entre dans le champ</b></td></tr>
+</tbody></table>
+<div class="enc al"><span class="t">LE RÉFLEXE À ACQUÉRIR</span><p><b>Sur le PTZ, vérifiez toujours LA DATE de ce que vous lisez.</b> Un support, une plaquette ou une note antérieurs à avril 2025 décrivent un dispositif <b>qui n'existe plus</b>. <i>Ici, un professionnel de bonne foi allait faire perdre à ses clients un prêt sans intérêts.</i></p></div>
+<div class="enc ci"><span class="t">UNE NUANCE QUI DEMEURE</span><p>L'élargissement vise le <b>neuf</b>. Dans l'<b>ANCIEN</b>, l'éligibilité suppose toujours des <b>travaux</b> et reste <b>limitée à certaines zones</b>. À vérifier avant chaque dossier.</p></div>
+<h2>Dossier 4 — M. Vasquez : le bon prêt, mais pas celui qu'il croit</h2>
+<div class="situ"><span class="t">LA SITUATION</span><p><b>M. Vasquez</b> est propriétaire de sa résidence principale, achevée il y a vingt-deux ans. Il souhaite financer <b>28 000 €</b> de travaux : isolation, remplacement de la chaudière, menuiseries. Il vous appelle : « <i>on m'a parlé du prêt à taux zéro pour mes travaux, je peux en avoir un ?</i> »</p></div>
+<p><b>✓ MAIS CE N'EST PAS LE PTZ</b></p>
+<h3>Le bon dispositif est l'éco-PTZ</h3>
+<p>Le <b>PTZ</b> aide à <b>ACQUÉRIR</b> une résidence principale. M. Vasquez ne cherche pas à acquérir : il est déjà propriétaire. Le PTZ ne s'applique pas. Le dispositif adapté est l'<b>éco-prêt à taux zéro</b>, qui finance des <b>travaux de rénovation énergétique</b>.</p>
+<table><thead><tr><th><b>Condition de l'éco-PTZ</b></th><th><b>Sa situation</b></th></tr></thead><tbody>
+<tr><td><b>Conditions de ressources</b></td><td><b>AUCUNE — c'est l'inverse du PTZ</b></td></tr>
+<tr><td><b>Logement achevé depuis au moins 2 ans</b></td><td><b>OUI — 22 ans</b></td></tr>
+<tr><td><b>Occupé en résidence principale</b></td><td><b>OUI</b></td></tr>
+<tr><td><b>Travaux par une entreprise qualifiée RGE</b></td><td><b>À VÉRIFIER avec ses devis</b></td></tr>
+</tbody></table>
+<div class="enc ci"><span class="t">CE QU'IL FAUT LUI EXPLIQUER</span><p>Le montant peut atteindre <b>50 000 €</b> pour une rénovation d'ampleur, avec des plafonds plus faibles pour des travaux réalisés <b>par gestes isolés</b> — ce qui semble être son cas. La durée va jusqu'à <b>20 ans</b> pour une rénovation globale, <b>15 ans</b> pour des travaux ponctuels. Et un point utile : un <b>éco-PTZ complémentaire</b> pourra être demandé dans les <b>cinq ans</b>, s'il rénove par étapes, dans la limite du plafond global.</p></div>
+<h2>Ce que ces quatre dossiers démontrent</h2>
+<table><thead><tr><th><b>Dossier</b></th><th><b>Verdict</b></th><th><b>Le motif exact</b></th></tr></thead><tbody>
+<tr><td><b>Sanchez</b></td><td><b>PTZ OUI</b></td><td>La primo-accession porte sur la <b>résidence principale</b>, non sur la propriété. Un studio locatif jamais occupé ne fait pas obstacle</td></tr>
+<tr><td><b>Aubin</b></td><td><b>PTZ NON</b></td><td><b>Destination locative.</b> Le PTZ finance exclusivement une résidence principale — aucune autre condition ne compense</td></tr>
+</tbody></table>
+<div class="situ"><p><b>Décret du 29 mars 2025</b> : extension à tout le territoire et maisons individuelles neuves à nouveau éligibles</p></div>
+<p><b>Renard PTZ OUI</b></p>
+<p><b>Vasquez ÉCO-PTZ</b> Il ne s'agit pas d'acquérir mais de <b>rénover</b>. L'éco-PTZ, lui, n'a <b>aucune condition de ressources</b></p>
+<div class="enc ex"><span class="t">LES TROIS RÉFLEXES DU MODULE</span><p><b>①</b> Devant un client déjà propriétaire, <b>ne concluez pas trop vite</b> : la primo-accession se juge sur la résidence principale des deux dernières années.</p><p><b>②</b> Devant un projet locatif, <b>le PTZ est exclu</b> — mais pensez à l'éco-PTZ si des travaux énergétiques sont prévus : <b>il accepte les bailleurs</b>.</p><p><b>③</b> Devant tout support parlant du PTZ, <b>vérifiez la date</b>. Avril 2025 est la ligne de partage.</p></div>
+<div class="enc"><span class="t">ET N'OUBLIEZ PAS L'EMPILEMENT</span><p>Sur les dossiers Sanchez et Renard, le PTZ ne financera qu'une <b>fraction</b> de l'opération. Restent à mobiliser un <b>prêt principal</b>, éventuellement un <b>prêt d'accession sociale</b> ou un <b>prêt conventionné</b>, et les ressources du module suivant : <b>PEL, CEL et prêt Action Logement</b>. <b>Chaque ligne ajoutée réduit d'autant le prêt classique — donc le coût total du financement.</b></p></div>
+<p><i>Sources vérifiées au 19 août 2026 : décret n° 2025-299 du 29 mars 2025, en vigueur au 1er avril 2025 · loi de finances pour 2026 · code de la construction et de l'habitation, art. D. 31-10-3-1 · régime de l'éco-PTZ d'après France Rénov' et sources concordantes · arrêté du 18 juillet 2022, annexe A. Clients, montants et situations fictifs ; les règles citées ne le sont pas. Les plafonds de ressources, plafonds de coût d'opération et quotités ne sont pas chiffrés dans ce document : ils figurent dans la fiche mémo avec leur date, et doivent être vérifiés sur le texte avant chaque dossier.</i></p>
+</div>
+<footer>TMK Performances - N° Siret : 49841924100027 - Code NAF : 8559A</footer>
+</body></html>
